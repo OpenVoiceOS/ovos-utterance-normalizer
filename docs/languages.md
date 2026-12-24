@@ -50,7 +50,7 @@ This page shows what the plugin does for each language tag. Each language gets t
 | tr | yes | `Normalizer` |
 | uk | yes | `UkrainianNormalizer` |
 
-A row applies to each tag with the same language subtag. A language that is not in the table uses `Normalizer` and keeps its number words.
+A row applies to each tag with the same language subtag. A language that is not in the table keeps its number words. It uses `Normalizer`, unless its tag starts with the two-letter code of a class. For example, `csb` starts with `cs`, so it uses `CzechNormalizer`.
 
 ## How the tag selects
 

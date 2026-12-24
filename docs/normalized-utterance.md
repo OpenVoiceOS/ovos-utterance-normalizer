@@ -75,8 +75,8 @@ The steps that replace or remove words split the text into words and join them w
 
 - The Portuguese class splits at spaces and at a hyphen between ASCII letters, so `amo-te` becomes `amo - te`.
 - The Catalan class splits at spaces and keeps hyphenated words whole.
-- Both classes also put a space before a `%` after a digit, and after a `#` before a number.
 - The other classes use the word tokenizer of `quebra-frases`.
+- Each class also puts a space before a `%` after a digit, and after a `#` before a number.
 
 The German class also splits a hyphenated word into two words in the symbol removal step.
 

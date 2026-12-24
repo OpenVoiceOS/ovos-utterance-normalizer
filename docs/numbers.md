@@ -44,7 +44,7 @@ The row `sete meia` has no "e" because the Portuguese settings remove stopwords.
 
 - The first subtag of the language tag is in `NUMBER_LANGUAGES`.
 - The number is a cardinal. Ordinals, fractions and decimals keep their words.
-- The number is not written in digits. `1.000` and `05` stay as written.
+- The number is not written only in digits. `1.000` and `05` stay as written. A number that mixes digits and words can change: in `pt-PT`, `2 milhões` becomes `2000000`. [Hungarian](#hungarian-case-suffixes) keeps such a number as written.
 - numtag does not mark it as an article or as a word with another meaning.
 
 If numtag raises `ValueError` for a language, the text stays unchanged.
@@ -60,7 +60,7 @@ The set holds `nb` for Norwegian Bokmål and not `no`. A language enters the set
 
 ## Idioms
 
-The plugin does not detect idioms. A number word in an idiom keeps its number value:
+The plugin has no rule for idioms. numtag decides if a number word in an idiom is a number. Some idioms keep their words. Others get a digit:
 
 <!-- check: examples -->
 | Language | Input | Output |
@@ -90,6 +90,8 @@ A numeral with a suffix changes only when the suffix is in this list:
 
 <!-- check: suffixes -->
 `ban`, `ba`, `be`, `ben`, `cal`, `cel`, `dal`, `del`, `ért`, `hez`, `hoz`, `höz`, `ig`, `kor`, `mal`, `mel`, `nal`, `nel`, `ra`, `ral`, `re`, `rel`, `ról`, `ről`, `tal`, `tel`, `től`, `tól`, `val`, `vel`, `zal`, `zel`
+
+In Hungarian, a number that mixes digits and words stays as written.
 
 ## References
 

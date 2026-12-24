@@ -69,10 +69,10 @@ The priority of the plugin is 1, and the plugin reads no `priority` key. The eff
 
 | `ovos-core` | Order |
 |---|---|
-| 2.1.1 | A higher number runs first, so this plugin runs after the transformers with a higher number. There is no `order` key |
-| 3.8.1a1 | A lower number runs first. An `order` list in `utterance_transformers` sets another order |
+| Before 2.5.5a2, stable 2.1.1 included | A higher number runs first, so this plugin runs after the transformers with a higher number. There is no `order` key |
+| 2.5.5a2 and later | A lower number runs first. An `order` list in `utterance_transformers` sets another order |
 
-With an `order` list, `ovos-core` 3.8.1a1 runs only the plugins in the list:
+With an `order` list, `ovos-core` 2.5.5a2 and later runs only the plugins in the list:
 
 ```json
 {

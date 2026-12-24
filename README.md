@@ -59,7 +59,7 @@ assert "25 por cento" in variants
 
 ## Numbers
 
-The plugin reads numbers with [numtag](https://github.com/TigreGotico/numtag). It changes whole numbers said in words. Ordinals, fractions and decimals keep their words. Only the languages of `NUMBER_LANGUAGES` change:
+The plugin reads numbers with [numtag](https://github.com/TigreGotico/numtag). It changes whole numbers written in words. Outside Hungarian, it can also change a number written in digits and words together: in `pt-PT`, `2 milhões` becomes `2000000`. Ordinals, fractions and decimals keep their words. Only the languages of `NUMBER_LANGUAGES` change:
 
 <!-- check: number-languages -->
 an, ar, bg, ca, cs, de, en, es, et, fi, gl, he, hr, hu, id, nb, pt, ro, ru, sk, sl, tr, uk
