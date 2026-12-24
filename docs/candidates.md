@@ -1,47 +1,51 @@
-# The candidate list
+# Candidates
+<!-- agent-hint
+covers: the list that transform returns, its order, deduplication, the related specifications
+source: ovos_utterance_normalizer/__init__.py
+generated: no
+verify: python3 docs/check_examples.py
+see: normalized-utterance.md, numbers.md
+-->
 
-`UtteranceNormalizerPlugin.transform(utterances, context)` receives a list of utterances and returns a new list of candidate utterances and the context. The intent pipeline can try each candidate.
+This page shows what the intent engines receive from the plugin.
 
-## Steps
-
-The plugin does these steps for each input utterance, in the input order:
-
-1. It finds the language. It reads `context["lang"]`. If the context has no language, it reads the `lang` key of its own configuration. The default is `en-us`.
-2. It repairs text encoding errors with [ftfy](https://github.com/rspeer/python-ftfy), when `fix_encoding_errors` is true. For example, "Ã©lan" becomes "élan".
-3. It adds three candidates to the list, in this order:
-   1. the utterance with its contractions expanded (see [contractions.md](contractions.md));
-   2. the utterance as received;
-   3. the normalized utterance (see [normalized-utterance.md](normalized-utterance.md)).
-
-After the loop, the plugin removes punctuation from the start and the end of each candidate, when `strip_punctuation` is true. It uses Python's `string.punctuation` for this step. Punctuation inside a candidate stays.
-
-Then it removes duplicate candidates and keeps the first copy of each. So the list can have one, two or three candidates for each input utterance.
-
-## Examples
-
-These outputs come from the default configuration:
+## Example
 
 ```python
 from ovos_utterance_normalizer import UtteranceNormalizerPlugin
 
 plugin = UtteranceNormalizerPlugin()
-plugin.transform(["what's the weather like?"], {"lang": "en-US"})[0]
-# ['what is the weather like', "what's the weather like"]
-
-plugin.transform(["turn the volume to fifty"], {"lang": "en-US"})[0]
-# ['turn the volume to fifty', 'turn the volume to 50']
-
-plugin.transform(["acorda-me às sete"], {"lang": "pt-PT"})[0]
-# ['acorda - me às sete', 'acorda-me às sete', 'acorda - às 7']
-
-plugin.transform(["what's up", "set ten timers"], {"lang": "en-US"})[0]
-# ['what is up', "what's up", 'set ten timers', 'set 10 timers']
+variants, context = plugin.transform(["vinte e cinco por cento"], {"lang": "pt-PT"})
+assert "vinte e cinco por cento" in variants
+assert "25 por cento" in variants
 ```
 
-In the first example, the normalized candidate is the same as the first candidate, so it is removed. In the second example, the first candidate is the same as the original, so the original is removed and the first candidate holds its place.
+## Steps
 
-The first candidate is a tokenized form. The tokenizer puts spaces around some punctuation, so "hello, what's the time?" gives "hello , what is the time". In Portuguese, the tokenizer splits hyphenated words: "acorda-me" gives "acorda - me".
+`transform(utterances, context)` returns a list of candidates and the context that it received.
 
-## The first candidate in the list
+1. It reads the language from `context["lang"]`. If that is empty, it reads the `lang` key of the plugin. The default is `en-us`.
+2. It repairs the encoding of each utterance with ftfy, when `fix_encoding_errors` is true.
+3. For each utterance, in input order, it adds three candidates:
+   1. the text with its contractions expanded (see [Contractions](contractions.md));
+   2. the text itself;
+   3. the [normalized text](normalized-utterance.md).
+4. It removes punctuation from the start and the end of each candidate, when `strip_punctuation` is true. Punctuation inside a candidate stays.
+5. It removes duplicate candidates and keeps the first copy of each.
 
-OVOS-TRANSFORM-1 §3.2 says: "By convention `utterances[0]` is the **primary candidate** — the canonical STT transcription". This plugin puts the contraction-expanded candidate first. When the utterance has no contraction to expand, that candidate is the tokenized transcription, or the same as the original and removed. A component that reads only `utterances[0]` therefore reads the contraction-expanded or tokenized text, not always the text that speech-to-text gave.
+So one utterance gives one, two or three candidates.
+
+## The first candidate
+
+The first candidate is the text with its contractions expanded, not always the text from speech-to-text. The tokenizer can change the spaces in it, also in a language with no contraction table. Issue [#9](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/issues/9) asks for the transcription first.
+
+The transcription stays in the list, after the encoding repair and the punctuation removal. An engine that reads each candidate can match either form. This repository holds no measurement of the effect on intent matching.
+
+## Specifications
+
+[OVOS-TRANSFORM-1 §3.2](https://github.com/OpenVoiceOS/architecture/blob/dev/transformer.md) lets an utterance transformer add candidates. It says that `utterances[0]` is by convention the primary candidate: the speech-to-text transcription, or the choice of an earlier step in the chain.
+
+[OVOS-INTENT-1 §2](https://github.com/OpenVoiceOS/architecture/blob/dev/intent-1.md) asks for lowercase text with no punctuation at the input of an intent engine. It leaves the method to a separate text-normalization specification, and the architecture repository holds no such document. With its default settings, this plugin does not lowercase the text, and a candidate can keep commas, periods and hyphens.
+
+---
+[← Prev](configuration.md) · [Home](index.md) · [Next →](numbers.md)

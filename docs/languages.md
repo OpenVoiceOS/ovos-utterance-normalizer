@@ -1,37 +1,62 @@
 # Languages
+<!-- agent-hint
+covers: what each language tag selects: number reading, normalizer class, settings file
+source: ovos_utterance_normalizer/normalizer.py, ovos_utterance_normalizer/__init__.py
+generated: no
+verify: python3 docs/check_examples.py
+see: numbers.md, normalized-utterance.md
+-->
 
-Two separate things depend on the language: the number reading and the other settings of the normalized candidate.
+This page shows what the plugin does for each language tag. Each language gets the encoding repair and the punctuation removal.
 
-## Number reading
+## Support table
 
-The normalizer converts numbers only in the languages of `NUMBER_LANGUAGES` in `normalizer.py`:
+"Digits" says if number words become digits. A class other than `Normalizer` has its own settings file, `res/<language>/normalize.json`.
 
-an, ar, bg, ca, cs, de, en, es, et, fi, gl, he, hr, hu, id, nb, pt, ro, ru, sk, sl, tr, uk
-
-Every other language passes through unchanged: the normalizer keeps every number word. For example, Japanese "五分" stays "五分", and French "cinquante minutes" stays "cinquante minutes". A language enters the set when a value check over the shipped skill locales finds no new wrong digit for it. See [numbers.md](numbers.md#languages-with-number-reading).
-
-numtag 0.10.12a1 has lexicons for these tags, a larger list than the set:
-
-an, ar, ast, az, bg, ca, cs, da, de, el, en, es, et, eu, fa, fi, fr-BE, fr-CH, fr-FR, fy, gl, he, hr, hu, id, it, kab, mwl, nb, nl, nn, oc, pl, pt-BR, pt-PT, ro, ru, sk, sl, sv, tr, uk
-
-## Normalizer classes
-
-`UtteranceNormalizerPlugin.get_normalizer(lang)` selects a class by the start of the language tag:
-
-| Tag starts with | Class | Settings file |
+<!-- check: languages -->
+| Tag | Digits | Class |
 |---|---|---|
-| `en` | `EnglishNormalizer` | `res/en/normalize.json` |
-| `pt` | `PortugueseNormalizer` | `res/pt/normalize.json` |
-| `uk` | `UkrainianNormalizer` | `res/uk/normalize.json` |
-| `ca` | `CatalanNormalizer` | `res/ca/normalize.json` |
-| `cs` | `CzechNormalizer` | `res/cs/normalize.json` |
-| `az` | `AzerbaijaniNormalizer` | `res/az/normalize.json` |
-| `ru` | `RussianNormalizer` | `res/ru/normalize.json` |
-| `de` | `GermanNormalizer` | `res/de/normalize.json` |
-| any other | `Normalizer` | none, the defaults of [normalized-utterance.md](normalized-utterance.md) |
+| pt-PT | yes | `PortugueseNormalizer` |
+| pt-BR | yes | `PortugueseNormalizer` |
+| es-CO | yes | `Normalizer` |
+| fr-FR | no | `Normalizer` |
+| it-IT | no | `Normalizer` |
+| de-DE | yes | `GermanNormalizer` |
+| nl-NL | no | `Normalizer` |
+| da-DK | no | `Normalizer` |
+| kab | no | `Normalizer` |
+| hi-IN | no | `Normalizer` |
+| bn-IN | no | `Normalizer` |
+| mwr | no | `Normalizer` |
+| an | yes | `Normalizer` |
+| ar | yes | `Normalizer` |
+| az | no | `AzerbaijaniNormalizer` |
+| bg | yes | `Normalizer` |
+| ca | yes | `CatalanNormalizer` |
+| cs | yes | `CzechNormalizer` |
+| en | yes | `EnglishNormalizer` |
+| et | yes | `Normalizer` |
+| fi | yes | `Normalizer` |
+| gl | yes | `Normalizer` |
+| he | yes | `Normalizer` |
+| hr | yes | `Normalizer` |
+| hu | yes | `Normalizer` |
+| id | yes | `Normalizer` |
+| nb | yes | `Normalizer` |
+| ro | yes | `Normalizer` |
+| ru | yes | `RussianNormalizer` |
+| sk | yes | `Normalizer` |
+| sl | yes | `Normalizer` |
+| tr | yes | `Normalizer` |
+| uk | yes | `UkrainianNormalizer` |
 
-Each class receives the full tag, and gives it to numtag. So "pt-BR" uses the Portuguese settings and the Brazilian number lexicon. The class for az does not convert numbers, because az is not in `NUMBER_LANGUAGES`.
+A row applies to each tag with the same language subtag. A language that is not in the table uses `Normalizer` and keeps its number words.
 
-The Portuguese and Catalan classes use their own tokenizer. The Portuguese tokenizer splits hyphenated words ("acorda-me" gives "acorda - me"). The Catalan tokenizer keeps them whole. The German class splits a hyphenated word into two words when it removes symbols.
+## How the tag selects
 
-The package also holds settings files for es, fr, it, nl, no, sl and sv. No class reads them. These languages use the generic `Normalizer`, which does not remove symbols. Of these languages, es and sl are in `NUMBER_LANGUAGES`.
+The class depends on the start of the tag. The match is case-sensitive, so write the language subtag in lowercase. Each class gives the full tag to numtag, so `pt-BR` and `pt-PT` reach numtag as different tags.
+
+The package also holds settings files for `es`, `fr`, `it`, `nl`, `no`, `sl` and `sv`. No class reads them. These languages use `Normalizer` and its [defaults](normalized-utterance.md).
+
+---
+[← Prev](numbers.md) · [Home](index.md) · [Next →](normalized-utterance.md)
