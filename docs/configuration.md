@@ -1,58 +1,57 @@
-# Installation and configuration
+# Configuration
+<!-- agent-hint
+covers: install, mycroft.conf keys, turning the plugin on and off, order in the transformer chain
+source: pyproject.toml, ovos_utterance_normalizer/__init__.py
+generated: no
+verify: python3 docs/check_examples.py
+see: candidates.md
+-->
 
-## Installation
+This page shows how to install the plugin, how to set it and where it runs in the transformer chain.
 
-The package needs Python 3.11 or newer.
+## Install
 
 ```bash
-uv pip install --prerelease=allow ovos-utterance-normalizer
+uv pip install --prerelease=allow --upgrade ovos-utterance-normalizer
 ```
 
-The package registers the entry point `ovos-utterance-normalizer` in the group `opm.transformer.text`. The plugin priority is 1. The order of the utterance transformers depends on the loader:
+The stable release 0.2.3 on PyPI does not read numbers with numtag, so the command installs the prerelease that these pages describe. `--upgrade` replaces a release that is installed.
 
-- ovos-core 2.1.1 sorts the transformers by priority with `reverse=True` (`ovos_core/transformers.py`). A higher number runs first, so this plugin runs after the transformers with a higher number. ovos-core 2.1.1 reads no `order` key.
-- The loader of ovos-plugin-manager 3.1 runs a lower number first, as OVOS-TRANSFORM-1 §4 says. So this plugin runs before the transformers with a higher number. An `order` list in the `utterance_transformers` section sets a different order.
+The package registers this plugin:
+
+<!-- check: entry-point -->
+| Entry-point group | Name | Class | Priority |
+|---|---|---|---|
+| `opm.transformer.text` | `ovos-utterance-normalizer` | `ovos_utterance_normalizer:UtteranceNormalizerPlugin` | 1 |
 
 ## Turn the plugin on
 
-The plugin loads only when it is installed and the `utterance_transformers` section of `mycroft.conf` names it as a key. The loader of ovos-plugin-manager 3.1 also loads it when the `order` list of the section names it. The default `mycroft.conf` of ovos-config holds this entry:
-
-```json
-"utterance_transformers": {
-   "ovos-utterance-normalizer": {}
-}
-```
-
-## Plugin keys
-
-The plugin reads its section, `utterance_transformers` → `ovos-utterance-normalizer`, from the OVOS configuration. It reads these keys:
-
-| Key | Default | What it does |
-|---|---|---|
-| `lang` | `"en-us"` | The language to use when the message context has no `lang` |
-| `fix_encoding_errors` | `true` | Repairs encoding errors with ftfy before the other steps |
-| `strip_punctuation` | `true` | Removes punctuation from the start and the end of each candidate |
-| `active` | `true` | Read by the plugin loader of ovos-plugin-manager. When it is `false`, the plugin does not load |
-
-This example sets all the plugin keys:
+The plugin loads when it is installed and the `utterance_transformers` section of `mycroft.conf` names it. The default `mycroft.conf` of [ovos-config](https://github.com/OpenVoiceOS/ovos-config) names it:
 
 ```json
 {
   "utterance_transformers": {
-    "ovos-utterance-normalizer": {
-      "lang": "pt-PT",
-      "fix_encoding_errors": true,
-      "strip_punctuation": false
-    }
+    "ovos-utterance-normalizer": {}
   }
 }
 ```
 
-With this configuration, `transform(["vinte e cinco por cento!"])` with no language in the context returns `['vinte e cinco por cento!', '25 por cento']`. The original keeps its "!", and the normalized candidate has no "!" because the Portuguese normalizer removes symbols.
+## Keys
+
+The plugin reads its own section, `utterance_transformers` then `ovos-utterance-normalizer`.
+
+<!-- check: keys -->
+| Key | Default | Effect |
+|---|---|---|
+| `lang` | `"en-us"` | The language when the call gives no `lang` in its context. `ovos-core` always gives one |
+| `fix_encoding_errors` | `true` | Repairs encoding errors with ftfy before the other steps |
+| `strip_punctuation` | `true` | Removes ASCII punctuation from the start and the end of each candidate |
+
+The punctuation of `strip_punctuation` is Python `string.punctuation`. It includes `-` and `%`. So the plugin also removes a minus sign at the start of a candidate and a percent sign at its end.
 
 ## Turn the plugin off
 
-Set `active` to `false`:
+Set `active` to `false`. The loader reads this key:
 
 ```json
 {
@@ -64,8 +63,26 @@ Set `active` to `false`:
 }
 ```
 
-With this configuration, the `UtteranceTransformersService` of ovos-core 2.1.1 and the one of ovos-plugin-manager 3.1 load no `ovos-utterance-normalizer`. A section without the `ovos-utterance-normalizer` key also turns the plugin off. For ovos-plugin-manager 3.1, a name in the `order` list turns the plugin on without its own key.
+## Order in the chain
 
-## Normalizer settings
+The priority of the plugin is 1, and the plugin reads no `priority` key. The effect of the number depends on the `ovos-core` release:
 
-The settings of the normalized candidate (`lowercase`, `numbers_to_digits`, `expand_contractions`, `remove_symbols`, `remove_accents`, `remove_articles`, `remove_stopwords`, and the tables) are not `mycroft.conf` keys. They come from the language files in the package. See [normalized-utterance.md](normalized-utterance.md).
+| `ovos-core` | Order |
+|---|---|
+| Before 2.5.5a2, stable 2.1.1 included | A higher number runs first, so this plugin runs after the transformers with a higher number. There is no `order` key |
+| 2.5.5a2 and later | A lower number runs first. An `order` list in `utterance_transformers` sets another order |
+
+With an `order` list, `ovos-core` 2.5.5a2 and later runs only the plugins in the list:
+
+```json
+{
+  "utterance_transformers": {
+    "order": ["ovos-utterance-cancel-plugin", "ovos-utterance-normalizer"],
+    "ovos-utterance-cancel-plugin": {},
+    "ovos-utterance-normalizer": {}
+  }
+}
+```
+
+---
+[Home](index.md) · [Next →](candidates.md)
