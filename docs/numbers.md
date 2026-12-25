@@ -70,7 +70,7 @@ The plugin has no rule for idioms. numtag decides if a number word in an idiom i
 
 ## Hungarian case suffixes
 
-Hungarian writes a suffix after a digit with a hyphen (AkH 12, section 265 d). The assimilated form of a suffix stays (AkH 12, section 82 f). numtag reads a numeral together with its suffix, so the plugin separates the two and keeps the suffix of the word.
+Hungarian writes a suffix after a digit with a hyphen (Magyar Tudományos Akadémia 2015, AkH 12, section 265 d). The assimilated form of a suffix stays (AkH 12, section 82 f). numtag reads a numeral together with its suffix, so the plugin separates the two and keeps the suffix of the word.
 
 <!-- check: examples -->
 | Language | Input | Output |
@@ -95,7 +95,7 @@ In Hungarian, a number that mixes digits and words stays as written.
 
 ## References
 
-- Magyar Tudományos Akadémia. A magyar helyesírás szabályai, 12th edition (AkH 12). <https://helyesiras.mta.hu/helyesiras/default/akh12>
+- Magyar Tudományos Akadémia (2015). A magyar helyesírás szabályai, 12th edition (AkH 12). <https://helyesiras.mta.hu/helyesiras/default/akh12>
 
 ---
 [← Prev](candidates.md) · [Home](index.md) · [Next →](languages.md)
