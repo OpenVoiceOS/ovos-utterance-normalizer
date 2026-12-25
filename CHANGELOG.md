@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.8a2](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/tree/0.2.8a2) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/compare/0.2.8a1...0.2.8a2)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#35](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/pull/35) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.8a1](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/tree/0.2.8a1) (2026-11-16)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/compare/0.2.7a1...0.2.8a1)
