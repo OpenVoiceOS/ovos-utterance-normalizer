@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.9a1](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/tree/0.2.9a1) (2026-12-27)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/compare/0.2.8a2...0.2.9a1)
+
+**Merged pull requests:**
+
+- fix: numbers\_to\_digits keeps a currency sign inside a negative number [\#37](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/pull/37) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.8a2](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/tree/0.2.8a2) (2026-12-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-utterance-normalizer/compare/0.2.8a1...0.2.8a2)
