@@ -1,9 +1,10 @@
 import json
 import re
+import unicodedata
 from os.path import dirname
 from typing import List, Dict
 
-from numtag import Form, Kind, Reason, tag_numbers
+from numtag import Form, Kind, NumberMention, Reason, Role, tag_numbers
 
 from ovos_utterance_normalizer.hungarian import digits_with_suffix
 from ovos_utterance_normalizer.tokenization import word_tokenize
@@ -15,6 +16,16 @@ WORD_REASONS = frozenset({Reason.ARTICLE, Reason.HOMOGRAPH})
 # A language enters this set when a value check over every shipped skill locale finds no new wrong digit
 NUMBER_LANGUAGES = frozenset({"an", "ar", "bg", "ca", "cs", "de", "en", "es", "et", "fi", "gl", "he", "hr",
                               "hu", "id", "nb", "pt", "ro", "ru", "sk", "sl", "tr", "uk"})
+
+
+def digits_of(mention: NumberMention, utterance: str) -> str:
+    """The value of ``mention`` in digits, with the currency sign that stands
+    between its minus and its number: "-$2 million" is "-$2000000"."""
+    if mention.parts and mention.parts[0].role is Role.MINUS:
+        between = utterance[mention.parts[0].char_span[1]:mention.parts[1].char_span[0]].strip()
+        if any(unicodedata.category(char) == "Sc" for char in between):
+            return f"-{between}{mention.value.lstrip('-')}"
+    return mention.value
 
 
 class Normalizer:
@@ -129,7 +140,7 @@ class Normalizer:
                     or mention.reasons & WORD_REASONS:
                 continue
             start, end = mention.char_span
-            digits = mention.value
+            digits = digits_of(mention, utterance)
             if self.lang.lower().startswith("hu"):
                 digits = digits_with_suffix(utterance[start:end], mention.value)
                 if digits is None:
