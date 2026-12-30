@@ -22,7 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "ovos-utils>=0.0.38,<1.0.0",
-    "quebra-frases",
+    "quebra-frases>=0.3.8a2",
     "ovos-plugin-manager>=2.1.0",
     "ftfy",
     "numtag>=0.12.2a1"
